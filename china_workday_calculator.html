@@ -1,0 +1,929 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>工作日计算器</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei",
+          sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .container {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        padding: 40px;
+        max-width: 600px;
+        width: 100%;
+      }
+
+      h1 {
+        color: #333;
+        text-align: center;
+        margin-bottom: 30px;
+        font-size: 28px;
+      }
+
+      .section {
+        margin-bottom: 25px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: #555;
+        font-weight: 600;
+      }
+
+      .checkbox-label {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        margin-bottom: 0;
+      }
+
+      .checkbox-label input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        margin-right: 8px;
+        cursor: pointer;
+        accent-color: #667eea;
+        flex: none;
+      }
+
+      input[type="date"],
+      input[type="number"],
+      select {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 16px;
+        transition: border-color 0.3s;
+      }
+
+      input[type="date"]:focus,
+      input[type="number"]:focus,
+      select:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      .button-group {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      button {
+        flex: 1;
+        padding: 14px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-secondary {
+        background: #f0f0f0;
+        color: #555;
+      }
+
+      .btn-secondary:hover {
+        background: #e0e0e0;
+      }
+
+      .result {
+        margin-top: 30px;
+        padding: 20px;
+        background: #f8f9ff;
+        border-radius: 10px;
+        border-left: 4px solid #667eea;
+        display: none;
+      }
+
+      .result.show {
+        display: block;
+        animation: slideIn 0.3s ease;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .result h3 {
+        color: #667eea;
+        margin-bottom: 10px;
+      }
+
+      .result-date {
+        font-size: 24px;
+        font-weight: bold;
+        color: #333;
+        margin: 10px 0;
+      }
+
+      .result-info {
+        color: #666;
+        font-size: 14px;
+        margin-top: 10px;
+      }
+
+      .config-section {
+        margin-top: 30px;
+        padding-top: 30px;
+        border-top: 2px solid #e0e0e0;
+      }
+
+      .file-input-wrapper {
+        position: relative;
+        overflow: hidden;
+        display: inline-block;
+        width: 100%;
+      }
+
+      .file-input-wrapper input[type="file"] {
+        position: absolute;
+        left: -9999px;
+      }
+
+      .file-input-label {
+        display: block;
+        padding: 12px;
+        background: #f0f0f0;
+        border: 2px dashed #ccc;
+        border-radius: 8px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .file-input-label:hover {
+        background: #e8e8e8;
+        border-color: #667eea;
+      }
+
+      .status-message {
+        margin-top: 10px;
+        padding: 10px;
+        border-radius: 5px;
+        font-size: 14px;
+      }
+
+      .status-success {
+        background: #d4edda;
+        color: #155724;
+      }
+
+      .status-error {
+        background: #f8d7da;
+        color: #721c24;
+      }
+
+      .holidays-info {
+        margin-top: 15px;
+        padding: 15px;
+        background: #fff3cd;
+        border-radius: 8px;
+        font-size: 14px;
+        color: #856404;
+      }
+
+      .workdays-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+
+      .workdays-header label {
+        margin-bottom: 0;
+      }
+
+      .btn-icon {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: none;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s;
+        flex: none;
+        padding: 0;
+        line-height: 1;
+      }
+
+      .btn-icon:hover {
+        transform: scale(1.1);
+        box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-remove {
+        background: #dc3545;
+        font-size: 0;
+        position: relative;
+      }
+
+      .btn-remove::before {
+        content: "";
+        display: block;
+        width: 10px;
+        height: 2px;
+        background: white;
+        border-radius: 1px;
+      }
+
+      .btn-remove:hover {
+        box-shadow: 0 2px 8px rgba(220, 53, 69, 0.4);
+      }
+
+      .info-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: transparent;
+        border: 1.5px solid #667eea;
+        color: #667eea;
+        font-size: 11px;
+        font-weight: bold;
+        cursor: help;
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        line-height: 1;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        transition: all 0.2s;
+      }
+
+      .info-icon:hover {
+        background: #667eea;
+        color: white;
+      }
+
+      .info-icon::after {
+        content: attr(data-tip);
+        position: absolute;
+        bottom: calc(100% + 8px);
+        right: -10px;
+        width: 260px;
+        padding: 12px 16px;
+        background: #fff;
+        color: #444;
+        font-size: 12px;
+        line-height: 1.7;
+        border-radius: 10px;
+        white-space: pre-line;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.2s;
+        pointer-events: none;
+        z-index: 100;
+        text-align: left;
+        font-weight: normal;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        border: 1px solid #eee;
+      }
+
+      .info-icon:hover::after {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .info-icon::before {
+        content: "";
+        position: absolute;
+        bottom: calc(100% + 3px);
+        right: 3px;
+        border: 6px solid transparent;
+        border-top-color: #fff;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.2s;
+        filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.05));
+      }
+
+      .info-icon:hover::before {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .workday-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+
+      .workday-row:last-child {
+        margin-bottom: 0;
+      }
+
+      .workday-row input {
+        flex: 1;
+      }
+
+      .result-card {
+        background: white;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid #e0e0e0;
+      }
+
+      .result-card-title {
+        font-size: 18px;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 4px;
+      }
+
+      .result-card-info {
+        color: #666;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>📅 工作日计算器</h1>
+
+      <div class="section">
+        <label for="startDate">起始日期</label>
+        <input type="date" id="startDate" />
+      </div>
+
+      <div class="section">
+        <label for="direction">计算方向</label>
+        <select id="direction">
+          <option value="forward">往后推算</option>
+          <option value="backward">往前推算</option>
+        </select>
+      </div>
+
+      <div class="section">
+        <label class="checkbox-label">
+          <input type="checkbox" id="includeStart" checked />
+          包含起始日期当天
+        </label>
+      </div>
+
+      <div class="section">
+        <div class="workdays-header">
+          <label>工作日天数</label>
+          <button
+            type="button"
+            class="btn-icon"
+            onclick="addWorkdayInput()"
+            title="添加工作日天数"
+          >
+            +
+          </button>
+        </div>
+        <div id="workdaysContainer">
+          <div class="workday-row">
+            <input
+              type="number"
+              class="workday-input"
+              min="1"
+              value="1"
+              placeholder="输入工作日天数"
+            />
+            <button
+              type="button"
+              class="btn-icon btn-remove"
+              onclick="removeWorkdayInput(this)"
+              style="display: none"
+            >
+              -
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button class="btn-primary" onclick="calculate()">计算</button>
+        <button class="btn-secondary" onclick="reset()">重置</button>
+      </div>
+
+      <div class="result" id="result">
+        <h3>计算结果</h3>
+        <div class="result-date" id="resultDate"></div>
+        <div class="result-info" id="resultInfo"></div>
+      </div>
+
+      <div class="config-section">
+        <h3 style="margin-bottom: 15px; color: #555">节假日配置</h3>
+
+        <div class="file-input-wrapper">
+          <input
+            type="file"
+            id="configFile"
+            accept=".json"
+            onchange="loadConfig()"
+          />
+          <label for="configFile" class="file-input-label">
+            📂 点击上传节假日配置文件 (JSON格式)
+          </label>
+        </div>
+        <div id="uploadStatus"></div>
+
+        <button
+          class="btn-secondary"
+          onclick="downloadSampleConfig()"
+          style="width: 100%; margin-top: 10px"
+        >
+          ⬇️ 下载配置文件模板
+        </button>
+        <div id="templateStatus"></div>
+
+        <button
+          class="btn-secondary"
+          onclick="fetchOnlineConfig()"
+          style="width: 100%; margin-top: 10px; position: relative"
+        >
+          🌐 在线获取最新配置（3年，数据来源网络，仅供参考）
+          <span
+            class="info-icon"
+            data-tip="1.自动获取当前年份及前后各一年的节假日数据（需联网），如果某一年国务院尚未发布放假安排，该年度会自动跳过并提示。&#10;2.数据来源：https://github.com/NateScarlet/holiday-cn，作者基于国务院官方通知整理。&#10;3.年份是按照国务院文件标题年份而不是日期年份，12 月份的日期可能会被下一年的文件影响，因此应做好配置文件核对检查。&#10;4.与周末连休的周末不是法定节假日，数据里不会包含。"
+            >ⓘ</span
+          >
+        </button>
+        <div id="onlineStatus"></div>
+
+        <button
+          class="btn-secondary"
+          onclick="downloadCurrentConfig()"
+          style="width: 100%; margin-top: 10px; display: none"
+          id="downloadConfigBtn"
+        >
+          💾 下载当前配置到本地
+        </button>
+        <div id="downloadStatus"></div>
+
+        <div class="holidays-info">
+          <strong>配置说明：</strong><br />
+          • 推荐点击<span style="color: #d9534f; font-weight: bold"
+            >"在线获取最新配置"</span
+          >自动下载近3年数据<br />
+          • 也可点击上传本地 JSON 配置文件，或下载模板手动编辑<br />
+          • holidays：法定节假日及放假日期列表<br />
+          • workdays：调休补班日期列表
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // 节假日配置（需要从JSON文件加载）
+      let holidayConfig = null;
+
+      // 初始化日期为今天
+      window.onload = function () {
+        const today = new Date();
+        document.getElementById("startDate").valueAsDate = today;
+      };
+
+      // 判断是否为工作日
+      function isWorkday(date) {
+        // 检查是否已加载配置
+        if (!holidayConfig) {
+          return null; // 返回null表示未加载配置
+        }
+
+        const dateStr = formatDate(date);
+
+        // 检查是否在调休补班列表中
+        if (holidayConfig.workdays.includes(dateStr)) {
+          return true;
+        }
+
+        // 检查是否在节假日列表中
+        if (holidayConfig.holidays.includes(dateStr)) {
+          return false;
+        }
+
+        // 检查是否为周末
+        const day = date.getDay();
+        return day !== 0 && day !== 6;
+      }
+
+      // 格式化日期为 YYYY-MM-DD
+      function formatDate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      }
+
+      // 获取星期几的中文
+      function getWeekdayName(date) {
+        const weekdays = [
+          "周日",
+          "周一",
+          "周二",
+          "周三",
+          "周四",
+          "周五",
+          "周六",
+        ];
+        return weekdays[date.getDay()];
+      }
+
+      // 添加工作日天数输入框
+      function addWorkdayInput() {
+        const container = document.getElementById("workdaysContainer");
+        const row = document.createElement("div");
+        row.className = "workday-row";
+        row.innerHTML = `
+                <input type="number" class="workday-input" min="1" value="1" placeholder="输入工作日天数">
+                <button type="button" class="btn-icon btn-remove" onclick="removeWorkdayInput(this)">-</button>
+            `;
+        container.appendChild(row);
+        updateRemoveButtons();
+      }
+
+      // 移除工作日天数输入框
+      function removeWorkdayInput(btn) {
+        const row = btn.closest(".workday-row");
+        row.remove();
+        updateRemoveButtons();
+      }
+
+      // 更新删除按钮显示状态
+      function updateRemoveButtons() {
+        const rows = document.querySelectorAll(".workday-row");
+        rows.forEach((row) => {
+          const removeBtn = row.querySelector(".btn-remove");
+          if (rows.length === 1) {
+            removeBtn.style.display = "none";
+          } else {
+            removeBtn.style.display = "";
+          }
+        });
+      }
+
+      // 计算单个工作日
+      function calculateSingle(startDateInput, direction, workdays, includeStart) {
+        const startDate = new Date(startDateInput + "T00:00:00");
+        let currentDate = new Date(startDate);
+        let count = 0;
+        let totalDays = 0;
+        const step = direction === "forward" ? 1 : -1;
+
+        // 如果包含起始日且起始日是工作日，先计数
+        if (includeStart) {
+          const isWork = isWorkday(startDate);
+          if (isWork === null) {
+            alert("配置数据错误，请重新加载配置文件");
+            return null;
+          }
+          if (isWork) {
+            count++;
+          }
+        }
+
+        while (count < workdays) {
+          currentDate.setDate(currentDate.getDate() + step);
+          totalDays++;
+
+          const isWork = isWorkday(currentDate);
+          if (isWork === null) {
+            alert("配置数据错误，请重新加载配置文件");
+            return null;
+          }
+
+          if (isWork) {
+            count++;
+          }
+
+          // 防止无限循环
+          if (totalDays > 10000) {
+            alert("计算超时，请检查配置");
+            return null;
+          }
+        }
+
+        return {
+          workdays: workdays,
+          resultDate: new Date(currentDate),
+          totalDays: totalDays,
+        };
+      }
+
+      // 显示计算结果
+      function displayResults(results, startDateInput, direction, includeStart) {
+        const resultDiv = document.getElementById("result");
+        const resultDate = document.getElementById("resultDate");
+        const resultInfo = document.getElementById("resultInfo");
+
+        const directionText = direction === "forward" ? "往后" : "往前";
+        const startDate = new Date(startDateInput + "T00:00:00");
+        const includeText = includeStart ? "（含起始日）" : "";
+
+        if (results.length === 1) {
+          const r = results[0];
+          const resultDateStr = formatDate(r.resultDate);
+          const weekday = getWeekdayName(r.resultDate);
+          resultDate.textContent = `${resultDateStr} (${weekday})`;
+          resultInfo.innerHTML = `
+                    从 ${formatDate(startDate)} ${directionText}推算 ${r.workdays} 个工作日${includeText}<br>
+                    共跨越 ${r.totalDays} 个自然日
+                `;
+        } else {
+          resultDate.textContent = "";
+          let html = `<div style="display:flex;flex-direction:column;gap:12px;margin-top:4px;">`;
+          for (const r of results) {
+            const resultDateStr = formatDate(r.resultDate);
+            const weekday = getWeekdayName(r.resultDate);
+            html += `
+                        <div class="result-card">
+                            <div class="result-card-title">${resultDateStr} (${weekday})</div>
+                            <div class="result-card-info">从 ${formatDate(startDate)} ${directionText}推算 ${r.workdays} 个工作日${includeText}，共跨越 ${r.totalDays} 个自然日</div>
+                        </div>
+                    `;
+          }
+          html += `</div>`;
+          resultInfo.innerHTML = html;
+        }
+
+        resultDiv.classList.add("show");
+      }
+
+      // 计算工作日
+      function calculate() {
+        // 检查是否已加载配置
+        if (!holidayConfig) {
+          alert(
+            '⚠️ 请先上传节假日配置文件！\n\n您可以：\n1. 点击下方"下载配置文件模板"按钮获取模板\n2. 编辑模板添加节假日数据\n3. 上传配置文件后再进行计算',
+          );
+          return;
+        }
+
+        const startDateInput = document.getElementById("startDate").value;
+        const direction = document.getElementById("direction").value;
+        const workdayInputs = document.querySelectorAll(".workday-input");
+
+        if (!startDateInput) {
+          alert("请选择起始日期");
+          return;
+        }
+
+        const workdayValues = [];
+        for (const input of workdayInputs) {
+          const val = parseInt(input.value);
+          if (!val || val < 1) {
+            alert("请输入有效的工作日天数");
+            return;
+          }
+          workdayValues.push(val);
+        }
+
+        const includeStart = document.getElementById("includeStart").checked;
+        const results = [];
+        for (const workdays of workdayValues) {
+          const result = calculateSingle(startDateInput, direction, workdays, includeStart);
+          if (!result) {
+            return;
+          }
+          results.push(result);
+        }
+
+        displayResults(results, startDateInput, direction, includeStart);
+      }
+
+      // 重置表单
+      function reset() {
+        const today = new Date();
+        document.getElementById("startDate").valueAsDate = today;
+        document.getElementById("direction").value = "forward";
+        document.getElementById("workdaysContainer").innerHTML = `
+                <div class="workday-row">
+                    <input type="number" class="workday-input" min="1" value="1" placeholder="输入工作日天数">
+                    <button type="button" class="btn-icon btn-remove" onclick="removeWorkdayInput(this)" style="display:none">-</button>
+                </div>
+            `;
+        document.getElementById("result").classList.remove("show");
+      }
+
+      // 加载配置文件
+      function loadConfig() {
+        const fileInput = document.getElementById("configFile");
+        const file = fileInput.files[0];
+
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            const config = JSON.parse(e.target.result);
+
+            if (!config.holidays || !Array.isArray(config.holidays)) {
+              throw new Error("配置文件格式错误：缺少 holidays 数组");
+            }
+
+            if (!config.workdays || !Array.isArray(config.workdays)) {
+              throw new Error("配置文件格式错误：缺少 workdays 数组");
+            }
+
+            holidayConfig = config;
+            showStatus(
+              "配置文件加载成功！包含 " +
+                config.holidays.length +
+                " 个节假日和 " +
+                config.workdays.length +
+                " 个调休日",
+              "success",
+              "uploadStatus",
+            );
+          } catch (error) {
+            showStatus(
+              "配置文件加载失败：" + error.message,
+              "error",
+              "uploadStatus",
+            );
+          }
+        };
+
+        reader.onerror = function () {
+          showStatus("文件读取失败", "error", "uploadStatus");
+        };
+
+        reader.readAsText(file);
+      }
+
+      // 显示状态消息
+      function showStatus(message, type, elementId) {
+        const statusDiv = document.getElementById(elementId || "statusMessage");
+        statusDiv.textContent = message;
+        statusDiv.className = "status-message status-" + type;
+      }
+
+      // 在线获取节假日配置
+      async function fetchOnlineConfig() {
+        const currentYear = new Date().getFullYear();
+        const years = [currentYear - 1, currentYear, currentYear + 1];
+
+        showStatus("正在获取节假日数据，请稍候...", "success", "onlineStatus");
+
+        const allHolidays = [];
+        const allWorkdays = [];
+        let successCount = 0;
+        const successYears = [];
+
+        for (const year of years) {
+          try {
+            const response = await fetch(
+              `https://cdn.jsdelivr.net/gh/NateScarlet/holiday-cn@master/${year}.json`,
+            );
+            if (!response.ok) {
+              throw new Error(`HTTP ${response.status}`);
+            }
+            const data = await response.json();
+            const days = data.days || [];
+
+            if (days.length === 0) {
+              console.warn(`${year} 年数据暂无具体安排`);
+              continue;
+            }
+
+            for (const day of days) {
+              if (day.isOffDay) {
+                allHolidays.push(day.date);
+              } else {
+                allWorkdays.push(day.date);
+              }
+            }
+
+            successCount++;
+            successYears.push(year);
+          } catch (error) {
+            console.warn(`获取 ${year} 年数据失败:`, error);
+          }
+        }
+
+        if (successCount === 0) {
+          showStatus(
+            "获取失败：无法连接到数据源，请检查网络后重试",
+            "error",
+            "onlineStatus",
+          );
+          return;
+        }
+
+        // 去重并排序
+        const uniqueHolidays = [...new Set(allHolidays)].sort();
+        const uniqueWorkdays = [...new Set(allWorkdays)].sort();
+
+        holidayConfig = {
+          holidays: uniqueHolidays,
+          workdays: uniqueWorkdays,
+        };
+
+        showStatus(
+          `配置获取成功！已加载 ${successYears.join("、")} 年共 ${uniqueHolidays.length} 个节假日和 ${uniqueWorkdays.length} 个调休日`,
+          "success",
+          "onlineStatus",
+        );
+
+        // 显示下载当前配置按钮
+        document.getElementById("downloadConfigBtn").style.display = "";
+      }
+
+      // 下载当前配置到本地
+      function downloadCurrentConfig() {
+        if (!holidayConfig) {
+          alert("当前没有可下载的配置");
+          return;
+        }
+
+        const dataStr = JSON.stringify(holidayConfig, null, 2);
+        const dataBlob = new Blob([dataStr], { type: "application/json" });
+        const url = URL.createObjectURL(dataBlob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "holiday_config.json";
+        link.click();
+        URL.revokeObjectURL(url);
+
+        showStatus("配置文件已下载到本地", "success", "downloadStatus");
+      }
+
+      // 下载配置文件模板
+      function downloadSampleConfig() {
+        const sampleConfig = {
+          holidays: [
+            "2026-01-01",
+            "2026-01-02",
+            "2026-01-03",
+            "2026-02-16",
+            "2026-02-17",
+            "2026-02-18",
+            "2026-02-19",
+            "2026-02-20",
+            "2026-02-21",
+            "2026-02-22",
+            "2026-02-23",
+          ],
+          workdays: ["2026-02-15", "2026-02-28"],
+        };
+
+        const dataStr = JSON.stringify(sampleConfig, null, 2);
+        const dataBlob = new Blob([dataStr], { type: "application/json" });
+        const url = URL.createObjectURL(dataBlob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "holiday_config_template.json";
+        link.click();
+        URL.revokeObjectURL(url);
+
+        showStatus(
+          "配置文件模板已下载，请编辑后上传",
+          "success",
+          "templateStatus",
+        );
+      }
+    </script>
+  </body>
+</html>
